@@ -1,0 +1,56 @@
+@startuml
+
+title Storage Allocation and Inventory - Activity Diagram
+
+|Warehouse operator|
+start
+:Choose Allocate, Move, or Release;
+
+if (Allocate container?) then (Allocate)
+  :Select a docked container and location;
+  |Storage management|
+  :Check container status and ship assignment;
+  :Check slot and weight limits;
+  :Check reefer and hazardous cargo rules;
+  if (All checks pass?) then (Yes)
+    |Container management|
+    :Set container status to IN_WAREHOUSE;
+    |Storage management|
+    :Save container-to-location allocation;
+    :Append allocation activity;
+    |Warehouse operator|
+    :Refresh locations and inventory;
+  else (No)
+    |Warehouse operator|
+    :Show validation error;
+  endif
+
+elseif (Move container?) then (Move)
+  :Select inventory container and destination;
+  |Storage management|
+  :Check destination capacity and cargo rules;
+  if (Destination valid?) then (Yes)
+    :Update container location;
+    :Append movement activity;
+    |Warehouse operator|
+    :Refresh inventory and location totals;
+  else (No)
+    |Warehouse operator|
+    :Show validation error;
+  endif
+
+else (Release)
+  :Select inventory container;
+  |Storage management|
+  :Check that container is allocated;
+  |Container management|
+  :Set container status to DOCKED;
+  |Storage management|
+  :Remove active allocation;
+  :Append release activity;
+  |Warehouse operator|
+  :Refresh inventory and location totals;
+endif
+
+stop
+@enduml

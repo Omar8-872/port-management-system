@@ -1,0 +1,5 @@
+Pillow>=10.0
+reportlab>=4.0
+# optional: Arabic text inside PDF invoices
+arabic-reshaper>=3.0
+python-bidi>=0.4.2

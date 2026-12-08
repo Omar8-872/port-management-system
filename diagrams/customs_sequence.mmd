@@ -1,0 +1,31 @@
+sequenceDiagram
+autonumber
+actor O as Customs Officer
+participant UI as InspectionScreen
+participant CS as CustomsService
+participant L as CustomsLogic
+participant DB as Database
+O->>UI: select container
+UI->>CS: get(containerId)
+CS->>DB: get_container(id)
+DB-->>UI: container + status
+O->>UI: fill checklist, press "Record inspection"
+UI->>CS: inspect(user, id, checks)
+CS->>CS: check permission "inspect"
+CS->>L: evaluate(container, checks)
+L-->>CS: status + reasons
+CS->>DB: save_inspection() / set_status()
+CS->>DB: log("INSPECT")
+CS-->>UI: status + reasons
+alt cleared
+  O->>UI: press "Issue invoice"
+  UI->>CS: issue_invoice(user, id)
+  CS->>L: calc_fees(container)
+  L-->>CS: duty, inspection, storage, VAT, total
+  CS->>DB: add_invoice() / log("INVOICE")
+  CS-->>UI: invoice number
+  UI-->>O: show invoice
+else hold or rejected
+  CS-->>UI: reasons (no invoice)
+  UI-->>O: show reasons
+end

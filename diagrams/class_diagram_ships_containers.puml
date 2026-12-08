@@ -1,0 +1,155 @@
+@startuml
+
+title Ships & Containers - Role #2 Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "core" {
+
+  enum ShipStatus {
+    ACTIVE
+    DECOMMISSIONED
+    PENDING
+  }
+
+  enum ContainerStatus {
+    AT_SEA
+    DOCKED
+    IN_WAREHOUSE
+    IN_CUSTOMS
+    CLEARED
+    DELIVERED
+  }
+
+  enum ContainerType {
+    STANDARD_20FT
+    STANDARD_40FT
+    REEFER
+    HAZARDOUS
+    OPEN_TOP
+  }
+
+  class Ship <<entity>> {
+    + ship_id: str
+    + name: str
+    + captain: str
+    + max_container_capacity: int
+    + status: ShipStatus
+    + container_ids: list[str]
+    + current_container_count: int {property}
+    + is_full: bool {property}
+    + is_active: bool {property}
+  }
+
+  class Container <<entity>> {
+    + container_id: str
+    + ship_id: str | None
+    + container_type: ContainerType
+    + weight: float
+    + status: ContainerStatus
+    + max_weight: float {property}
+  }
+
+  class ShipContainerAssignment <<value object>> {
+    + container_id: str
+    + ship_id: str
+  }
+
+  class ShipRepository <<protocol>> {
+    + add(ship: Ship): None
+    + get(ship_id: str): Ship
+    + update(ship: Ship): None
+    + delete(ship_id: str): None
+    + list_all(): list[Ship]
+    + exists(ship_id: str): bool
+  }
+
+  class ContainerRepository <<protocol>> {
+    + add(container: Container): None
+    + get(container_id: str): Container
+    + update(container: Container): None
+    + delete(container_id: str): None
+    + list_all(): list[Container]
+    + exists(container_id: str): bool
+    + list_by_ship(ship_id: str): list[Container]
+  }
+}
+
+package "modules.ships_containers" {
+
+  class ShipService {
+    + add_ship(ship_id, name, captain, max_container_capacity): Ship
+    + update_ship(ship_id, **fields): Ship
+    + decommission_ship(ship_id): Ship
+    + remove_ship(ship_id): None
+    + list_ships(): list[Ship]
+    + get_ship(ship_id): Ship
+    + reset(): None
+  }
+
+  class ContainerService {
+    + add_container(container_id, ship_id, container_type, weight, status): Container
+    + update_container(container_id, **fields): Container
+    + remove_container(container_id): None
+    + assign_container_to_ship(container_id, ship_id): ShipContainerAssignment
+    + unassign_container(container_id): Container
+    + transfer_container_to_ship(container_id, new_ship_id): ShipContainerAssignment
+    + update_container_status(container_id, new_status): Container
+    + list_containers(): list[Container]
+    + list_containers_by_ship(ship_id): list[Container]
+    + reset(): None
+  }
+
+  class InMemoryShipRepository {
+    - _ships: dict[str, Ship]
+    + reset(): None
+  }
+
+  class InMemoryContainerRepository {
+    - _containers: dict[str, Container]
+    + reset(): None
+  }
+
+  class ShipsContainersView <<view>> {
+    + refresh_all(): None
+    - _refresh_ships(): None
+    - _refresh_containers(): None
+    - _refresh_assignments(): None
+  }
+}
+
+' Domain relationships
+Ship "1" o-- "0..*" Container : aggregates / carries >
+Container "0..1" --> "1" Ship : assigned to (ship_id) >
+ContainerService ..> ShipContainerAssignment : creates
+ContainerService --> ContainerRepository
+ContainerService --> ShipRepository
+ShipService --> ShipRepository
+
+' Repository implementations realise the protocols
+InMemoryShipRepository ..|> ShipRepository
+InMemoryContainerRepository ..|> ContainerRepository
+
+' View depends only on services
+ShipsContainersView --> ShipService
+ShipsContainersView --> ContainerService
+
+' Enum usage
+Ship --> ShipStatus
+Container --> ContainerStatus
+Container --> ContainerType
+
+note right of Ship
+  container_ids stores IDs rather than object
+  references: keeps SQLite persistence and
+  serialisation simple, and avoids cycles.
+end note
+
+note bottom of ContainerService
+  ALLOWED_TRANSITIONS enforces the container
+  lifecycle; capacity is checked before any
+  assignment or transfer.
+end note
+
+@enduml
