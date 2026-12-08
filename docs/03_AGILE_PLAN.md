@@ -16,15 +16,16 @@
 
 ## 3.2 Team and roles
 
-| Member | Scrum role | Main modules |
+| Member | Role | Assigned responsibility |
 |---|---|---|
-| `[name]` | Product owner | Requirements, priorities |
-| `[name]` | Scrum master | Board, meetings, integration |
-| `[name]` | Developer | Ships & Containers (`modules/ships_containers`) |
-| `[name]` | Developer | Storage Management (`modules/storage_management`) |
-| `[name]` | Developer | Customs & billing (`modules/customs`) |
-| `[name]` | Developer | Reports, Dashboard, Delivery |
-| `[name]` | Developer / UX | UI shell, theme, Arabic (`ui/`) |
+| Youssef Walid | Team leader | Login and permissions, Use Case diagram, requirements, sprint plan |
+| Islam Hamdy | Ships & containers | Add ship and container screens, Class diagram |
+| Mohannad | Storage | Container location screen and inventory, Activity diagram |
+| Omar | Customs | Inspection, fees and invoice screens, Sequence diagram |
+| Hossam | Database | Tables, search screen and reports, ERD |
+| Ibrahim | Delivery and testing | Delivery note and truck exit screens, all test cases |
+
+> Add a column "Actual contribution" and write what each member really did.
 
 ## 3.3 Sprint plan
 

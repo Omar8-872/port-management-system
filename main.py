@@ -148,20 +148,7 @@ class PortManagementApp(tk.Tk):
         self._seed_storage_locations()
 
         # Customs
-        if session.customs_db is None:
-            session.customs_db = CustomsDatabase(
-                os.environ.get("PORT_CUSTOMS_DB") or ":memory:")
-            seed_all_demo(session.customs_db)
-        self.customs_db = session.customs_db
-        self.customs_service = session.customs_service or CustomsService(
-            self.customs_db
-        )
-        # Customs decisions now move the matching port container (status + storage).
-        self.customs_service.port_link = PortLink(
-            self.container_service, self.storage_service)
-        link_demo_data(self.customs_db, self.customs_service.port_link)
-
-        # Delivery workflow
+       
         self.delivery_service = DeliveryService(self.container_repository, conn)
 
         # Reports
